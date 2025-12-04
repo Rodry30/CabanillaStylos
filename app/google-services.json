@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "247550561226",
+    "project_id": "cabanillastylos",
+    "storage_bucket": "cabanillastylos.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:247550561226:android:0efa31b5bf2f0e35949d33",
+        "android_client_info": {
+          "package_name": "com.cabanillastylos.ecommerce"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBRxjWauIbzm0_PcGQ3V6LFmrpCfuTK92M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
