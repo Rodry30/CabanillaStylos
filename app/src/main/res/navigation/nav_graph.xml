@@ -128,6 +128,14 @@
         android:id="@+id/paymentFragment"
         android:name="com.cabanillastylos.ecommerce.presentation.ui.payment.PaymentFragment"
         android:label="Pago"
-        tools:layout="@layout/fragment_payment" />
+        tools:layout="@layout/fragment_payment">
+        <action
+            android:id="@+id/action_paymentFragment_to_homeFragment"
+            app:destination="@id/homeFragment"
+            app:popUpTo="@id/homeFragment"
+            app:popUpToInclusive="true"
+            app:enterAnim="@android:anim/fade_in"
+            app:exitAnim="@android:anim/fade_out" />
+    </fragment>
 
 </navigation>

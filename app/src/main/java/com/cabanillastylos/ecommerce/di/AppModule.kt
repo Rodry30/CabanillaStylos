@@ -38,4 +38,10 @@ object AppModule {
     fun provideCategoryRepository(firestore: FirebaseFirestore): CategoryRepository {
         return CategoryRepository(firestore)
     }
+
+    @Provides
+    @Singleton
+    fun provideOrderRepository(firestore: FirebaseFirestore): com.cabanillastylos.ecommerce.domain.repository.OrderRepository {
+        return com.cabanillastylos.ecommerce.data.repository.OrderRepositoryImpl(firestore)
+    }
 }

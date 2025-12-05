@@ -29,6 +29,8 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
+                    android:background="@color/white"
+                    android:paddingVertical="12dp"
                     android:layout_marginBottom="24dp">
 
                     <ImageView
@@ -38,17 +40,19 @@
                         android:src="@drawable/ic_menu"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:padding="4dp"
-                        app:tint="@color/primary_green" />
+                        app:tint="@color/black" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:gravity="center"
+                        android:gravity="center_vertical"
+                        android:layout_marginStart="16dp"
                         android:text="CabanillaStylos"
-                        android:textColor="@color/primary_green"
-                        android:textSize="24sp"
-                        android:textStyle="bold" />
+                        android:textColor="@color/black"
+                        android:textSize="22sp"
+                        android:fontFamily="serif"
+                        android:textStyle="normal" />
 
                     <ImageView
                         android:id="@+id/ivSearch"
@@ -57,7 +61,17 @@
                         android:src="@drawable/ic_search"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:padding="4dp"
-                        app:tint="@color/primary_green" />
+                        android:layout_marginEnd="8dp"
+                        app:tint="@color/black" />
+
+                    <ImageView
+                        android:id="@+id/ivUser"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:src="@drawable/ic_user"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:padding="4dp"
+                        app:tint="@color/black" />
 
                 </LinearLayout>
 
@@ -110,6 +124,8 @@
                     android:layout_marginTop="32dp"
                     android:visibility="gone" />
 
+                <include layout="@layout/layout_footer" />
+
             </LinearLayout>
 
         </ScrollView>
@@ -132,7 +148,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="16dp"
-            android:src="@android:drawable/stat_notify_chat"
+            android:src="@drawable/wsp"
             app:tint="@color/white"
             app:backgroundTint="#25D366"
             app:fabSize="normal" />
@@ -146,7 +162,7 @@
                 android:id="@+id/fabCart"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:src="@android:drawable/ic_menu_add"
+                android:src="@drawable/carrito2"
                 app:tint="@color/white"
                 app:backgroundTint="@color/black"
                 app:fabSize="normal" />

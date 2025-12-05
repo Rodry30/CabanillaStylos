@@ -106,7 +106,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="16dp"
-            android:src="@android:drawable/stat_notify_chat"
+            android:src="@drawable/wsp"
             app:tint="@color/white"
             app:backgroundTint="#25D366"
             app:fabSize="normal" />
@@ -120,7 +120,7 @@
                 android:id="@+id/fabCart"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:src="@android:drawable/ic_menu_add"
+                android:src="@drawable/carrito2"
                 app:tint="@color/white"
                 app:backgroundTint="@color/black"
                 app:fabSize="normal" />
