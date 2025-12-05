@@ -19,10 +19,11 @@ class CartManager @Inject constructor() {
     
     fun addToCart(product: Product) {
         val currentItems = _cartItems.value.toMutableList()
-        val existingItem = currentItems.find { it.product.id == product.id }
+        val existingItemIndex = currentItems.indexOfFirst { it.product.id == product.id }
         
-        if (existingItem != null) {
-            existingItem.quantity++
+        if (existingItemIndex != -1) {
+            val existingItem = currentItems[existingItemIndex]
+            currentItems[existingItemIndex] = existingItem.copy(quantity = existingItem.quantity + 1)
         } else {
             currentItems.add(CartItem(product, 1))
         }
@@ -42,10 +43,13 @@ class CartManager @Inject constructor() {
     
     fun updateQuantity(productId: String, quantity: Int) {
         val currentItems = _cartItems.value.toMutableList()
-        val item = currentItems.find { it.product.id == productId }
-        item?.quantity = quantity
-        _cartItems.value = currentItems
-        updateCartCount()
+        val index = currentItems.indexOfFirst { it.product.id == productId }
+        
+        if (index != -1) {
+            currentItems[index] = currentItems[index].copy(quantity = quantity)
+            _cartItems.value = currentItems
+            updateCartCount()
+        }
     }
     
     fun clearCart() {

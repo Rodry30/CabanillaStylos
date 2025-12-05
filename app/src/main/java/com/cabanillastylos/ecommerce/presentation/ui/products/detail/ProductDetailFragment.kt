@@ -4,9 +4,12 @@ import android.content.Intent
 import android.graphics.Paint
 import android.net.Uri
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -53,6 +56,7 @@ class ProductDetailFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         setupRecyclerViews()
         setupClickListeners()
+        setupQuantityInput()
         observeViewModel()
         observeCart()
 
@@ -117,17 +121,60 @@ class ProductDetailFragment : Fragment() {
             openWhatsApp()
         }
         
-        // Quantity controls (custom implementation since we don't have separate buttons in layout yet, 
-        // assuming user clicks the quantity text to cycle or we add buttons later. 
-        // For now, let's make the quantity container clickable to increment)
-        binding.tvQuantity.setOnClickListener {
+        // Quantity controls
+        binding.btnIncrease.setOnClickListener {
             viewModel.incrementQuantity()
+        }
+        
+        binding.btnDecrease.setOnClickListener {
+            viewModel.decrementQuantity()
         }
         
         // Floating buttons
         binding.fabWhatsApp.setOnClickListener { openWhatsApp() }
         binding.fabCart.setOnClickListener { 
-             android.widget.Toast.makeText(requireContext(), "Carrito: ${cartManager.cartCount.value}", android.widget.Toast.LENGTH_SHORT).show()
+             // Navigate to Cart Fragment
+             findNavController().navigate(
+                 ProductDetailFragmentDirections.actionProductDetailFragmentToCartFragment()
+             )
+        }
+    }
+    
+    private fun setupQuantityInput() {
+        binding.etQuantity.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                binding.etQuantity.clearFocus()
+                true
+            } else {
+                false
+            }
+        }
+
+        binding.etQuantity.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                if (s.isNullOrEmpty()) return
+                
+                try {
+                    val qty = s.toString().toInt()
+                    if (qty > 0 && qty != viewModel.quantity.value) {
+                        viewModel.setQuantity(qty)
+                    }
+                } catch (e: NumberFormatException) {
+                    // Ignore invalid input
+                }
+            }
+        })
+        
+        // Handle focus loss to reset if empty
+        binding.etQuantity.setOnFocusChangeListener { _, hasFocus ->
+            if (!hasFocus) {
+                val text = binding.etQuantity.text.toString()
+                if (text.isEmpty() || text == "0") {
+                    binding.etQuantity.setText((viewModel.quantity.value ?: 1).toString())
+                }
+            }
         }
     }
 
@@ -142,7 +189,11 @@ class ProductDetailFragment : Fragment() {
         }
 
         viewModel.quantity.observe(viewLifecycleOwner) { qty ->
-            binding.tvQuantity.text = qty.toString()
+            // Only update text if it's different to avoid loops/cursor jumps while typing
+            if (binding.etQuantity.text.toString() != qty.toString()) {
+                binding.etQuantity.setText(qty.toString())
+                binding.etQuantity.setSelection(binding.etQuantity.text.length)
+            }
         }
     }
     

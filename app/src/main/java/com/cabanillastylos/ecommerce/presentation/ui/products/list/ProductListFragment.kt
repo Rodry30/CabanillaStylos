@@ -86,12 +86,7 @@ class ProductListFragment : Fragment() {
         
         // Cart button
         binding.fabCart.setOnClickListener {
-            // TODO: Navigate to cart screen
-            android.widget.Toast.makeText(
-                requireContext(),
-                "Carrito: ${cartManager.cartCount.value} productos",
-                android.widget.Toast.LENGTH_SHORT
-            ).show()
+            findNavController().navigate(ProductListFragmentDirections.actionProductListFragmentToCartFragment())
         }
     }
 

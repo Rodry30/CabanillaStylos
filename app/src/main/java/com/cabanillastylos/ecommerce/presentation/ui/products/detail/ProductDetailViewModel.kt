@@ -71,4 +71,10 @@ class ProductDetailViewModel @Inject constructor(
             _quantity.value = current - 1
         }
     }
+
+    fun setQuantity(qty: Int) {
+        if (qty > 0) {
+            _quantity.value = qty
+        }
+    }
 }
