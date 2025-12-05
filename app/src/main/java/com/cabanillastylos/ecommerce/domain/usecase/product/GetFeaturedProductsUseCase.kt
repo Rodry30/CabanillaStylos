@@ -8,6 +8,6 @@ class GetFeaturedProductsUseCase @Inject constructor(
     private val productRepository: ProductRepository
 ) {
     suspend operator fun invoke(): List<Product> {
-        return productRepository.getFeaturedProducts()
+        return productRepository.getAllProducts()
     }
 }

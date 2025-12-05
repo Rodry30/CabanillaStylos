@@ -90,7 +90,6 @@
 
             </LinearLayout>
 
-            <include layout="@layout/layout_footer" />
 
         </LinearLayout>
 

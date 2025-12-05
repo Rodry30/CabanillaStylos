@@ -18,49 +18,43 @@ class HomeViewModel @Inject constructor(
     private val getFeaturedProductsUseCase: GetFeaturedProductsUseCase
 ) : ViewModel() {
 
-    private val _categories = MutableLiveData<List<Category>>()
-    val categories: LiveData<List<Category>> = _categories
-
-    private val _featuredProducts = MutableLiveData<List<Product>>()
-    val featuredProducts: LiveData<List<Product>> = _featuredProducts
-
-    private val _isLoading = MutableLiveData<Boolean>()
-    val isLoading: LiveData<Boolean> = _isLoading
-
-    private val _error = MutableLiveData<String>()
-    val error: LiveData<String> = _error
+    private val _state = MutableLiveData<HomeUiState>()
+    val state: LiveData<HomeUiState> = _state
 
     init {
-        loadHomeData()
+        _state.value = HomeUiState(isLoading = true)
+        loadData()
     }
 
-    fun loadHomeData() {
+    fun loadData() {
         viewModelScope.launch {
-            _isLoading.value = true
+            _state.value = _state.value?.copy(isLoading = true, error = null)
             try {
-                android.util.Log.d("HomeViewModel", "Starting to load categories...")
                 val categories = getCategoriesUseCase()
-                android.util.Log.d("HomeViewModel", "Categories loaded: ${categories.size} items")
-                
-                categories.forEach { 
-                    android.util.Log.d("HomeViewModel", "Category: ${it.name} (ID: ${it.id})")
-                }
-                _categories.value = categories
-                
-                android.util.Log.d("HomeViewModel", "Starting to load featured products...")
                 val products = getFeaturedProductsUseCase()
-                android.util.Log.d("HomeViewModel", "Featured products loaded: ${products.size} items")
-                _featuredProducts.value = products
+                
+                _state.value = _state.value?.copy(
+                    isLoading = false,
+                    categories = categories,
+                    featuredProducts = products
+                )
             } catch (e: Exception) {
-                android.util.Log.e("HomeViewModel", "Error loading data", e)
-                _error.value = "Error al cargar datos: ${e.message}"
-            } finally {
-                _isLoading.value = false
+                _state.value = _state.value?.copy(
+                    isLoading = false,
+                    error = "Error al cargar datos: ${e.message}"
+                )
             }
         }
     }
 
     fun refreshData() {
-        loadHomeData()
+        loadData()
     }
 }
+
+data class HomeUiState(
+    val isLoading: Boolean = false,
+    val categories: List<Category>? = null,
+    val featuredProducts: List<Product>? = null,
+    val error: String? = null
+)

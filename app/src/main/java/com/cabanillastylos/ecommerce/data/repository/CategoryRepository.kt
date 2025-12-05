@@ -32,13 +32,20 @@ class CategoryRepository @Inject constructor(
                 id = document.id
             )
             
-            if (category != null) {
-                android.util.Log.d("CategoryRepository", "Mapped category: ${category.name} (${category.id})")
+            // Fallback si el nombre está vacío
+            val finalCategory = if (category != null && category.name.isEmpty()) {
+                category.copy(name = document.id.replaceFirstChar { if (it.isLowerCase()) it.titlecase(java.util.Locale.getDefault()) else it.toString() })
+            } else {
+                category
+            }
+            
+            if (finalCategory != null) {
+                android.util.Log.d("CategoryRepository", "Mapped category: ${finalCategory.name} (${finalCategory.id})")
             } else {
                 android.util.Log.w("CategoryRepository", "Failed to map document ${document.id}")
             }
             
-            category
+            finalCategory
         }
         
         android.util.Log.d("CategoryRepository", "Total categories mapped: ${categories.size}")

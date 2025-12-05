@@ -98,6 +98,10 @@ class ProductDetailFragment : Fragment() {
         binding.ivBack.setOnClickListener {
             findNavController().navigateUp()
         }
+
+        binding.ivMenu.setOnClickListener {
+            (activity as? com.cabanillastylos.ecommerce.MainActivity)?.openDrawer()
+        }
         
         binding.ivSearch.setOnClickListener {
             // Navigate to search

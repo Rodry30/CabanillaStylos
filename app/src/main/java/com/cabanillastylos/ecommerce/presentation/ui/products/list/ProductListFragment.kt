@@ -76,7 +76,11 @@ class ProductListFragment : Fragment() {
 
     private fun setupClickListeners() {
         binding.ivBack.setOnClickListener {
-            requireActivity().onBackPressed()
+            findNavController().navigateUp()
+        }
+
+        binding.ivMenu.setOnClickListener {
+            (activity as? com.cabanillastylos.ecommerce.MainActivity)?.openDrawer()
         }
         
         // WhatsApp button

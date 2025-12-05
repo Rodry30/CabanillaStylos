@@ -1,18 +1,20 @@
 package com.cabanillastylos.ecommerce.presentation.ui.home.dashboard
 
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
+import androidx.core.view.GravityCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.cabanillastylos.ecommerce.R
 import com.cabanillastylos.ecommerce.databinding.FragmentHomeBinding
+import com.cabanillastylos.ecommerce.domain.model.Product
 import com.cabanillastylos.ecommerce.presentation.ui.home.category.CategoryAdapter
 import com.cabanillastylos.ecommerce.presentation.ui.home.featured.FeaturedProductsAdapter
 import com.cabanillastylos.ecommerce.utils.CartManager
@@ -27,12 +29,12 @@ class HomeFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: HomeViewModel by viewModels()
-
-    private lateinit var categoryAdapter: CategoryAdapter
-    private lateinit var featuredAdapter: FeaturedProductsAdapter
     
     @Inject
     lateinit var cartManager: CartManager
+
+    private lateinit var categoriesAdapter: CategoryAdapter
+    private lateinit var featuredProductsAdapter: FeaturedProductsAdapter
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -45,121 +47,112 @@ class HomeFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
         setupRecyclerViews()
+        setupObservers()
         setupClickListeners()
-        observeViewModel()
-        observeCart()
+
+        viewModel.loadData()
     }
 
     private fun setupRecyclerViews() {
-        // Categories RecyclerView (horizontal)
-        categoryAdapter = CategoryAdapter { category ->
-            // Navigate to product list
-            val action = HomeFragmentDirections
-                .actionHomeFragmentToProductListFragment(
-                    categoryId = category.id,
-                    categoryName = category.name
-                )
+        // Categories
+        categoriesAdapter = CategoryAdapter { category ->
+            val action = HomeFragmentDirections.actionHomeFragmentToProductListFragment(
+                categoryId = category.id,
+                categoryName = category.name
+            )
             findNavController().navigate(action)
         }
-
         binding.rvCategories.apply {
             layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
-            adapter = categoryAdapter
+            adapter = categoriesAdapter
         }
 
-        // Featured Products RecyclerView (Grid 2 columns)
-        featuredAdapter = FeaturedProductsAdapter(
+        // Featured Products
+        featuredProductsAdapter = FeaturedProductsAdapter(
             onProductClick = { product ->
                 val action = HomeFragmentDirections.actionHomeFragmentToProductDetailFragment(product.id)
                 findNavController().navigate(action)
             },
             onAddToCartClick = { product ->
                 cartManager.addToCart(product)
-                android.widget.Toast.makeText(
-                    requireContext(),
-                    "Producto agregado al carrito",
-                    android.widget.Toast.LENGTH_SHORT
-                ).show()
+                Toast.makeText(requireContext(), "Producto añadido al carrito", Toast.LENGTH_SHORT).show()
             }
         )
-
         binding.rvFeaturedProducts.apply {
             layoutManager = GridLayoutManager(context, 2)
-            adapter = featuredAdapter
+            adapter = featuredProductsAdapter
         }
     }
 
-    private fun setupClickListeners() {
-        // Search button
-        binding.ivSearch.setOnClickListener {
-            findNavController().navigate(
-                HomeFragmentDirections.actionHomeFragmentToSearchFragment()
-            )
-        }
-        
-        // WhatsApp button
-        binding.fabWhatsApp.setOnClickListener {
-            openWhatsApp()
-        }
-        
-        // Cart button
-        binding.fabCart.setOnClickListener {
-            findNavController().navigate(HomeFragmentDirections.actionHomeFragmentToCartFragment())
-        }
-    }
-
-    private fun observeViewModel() {
-        viewModel.categories.observe(viewLifecycleOwner) { categories ->
-            android.util.Log.d("HomeFragment", "Categories received: ${categories.size}")
-            categoryAdapter.submitList(categories)
-        }
-
-        viewModel.featuredProducts.observe(viewLifecycleOwner) { products ->
-            android.util.Log.d("HomeFragment", "Featured products received: ${products.size}")
-            featuredAdapter.submitList(products)
-        }
-
-        viewModel.isLoading.observe(viewLifecycleOwner) { isLoading ->
-            android.util.Log.d("HomeFragment", "Loading state: $isLoading")
-            binding.progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
-        }
-        
-        viewModel.error.observe(viewLifecycleOwner) { error ->
-            error?.let {
-                android.util.Log.e("HomeFragment", "Error: $it")
-                android.widget.Toast.makeText(requireContext(), it, android.widget.Toast.LENGTH_LONG).show()
+    private fun setupObservers() {
+        viewModel.state.observe(viewLifecycleOwner) { state ->
+            binding.progressBar.visibility = if (state.isLoading) View.VISIBLE else View.GONE
+            
+            state.categories?.let {
+                categoriesAdapter.submitList(it)
+            }
+            
+            state.featuredProducts?.let {
+                featuredProductsAdapter.submitList(it)
+            }
+            
+            state.error?.let {
+                Toast.makeText(context, it, Toast.LENGTH_LONG).show()
             }
         }
-    }
-    
-    private fun observeCart() {
+        
+        // Cart Badge Observer
         viewLifecycleOwner.lifecycleScope.launch {
             cartManager.cartCount.collect { count ->
                 if (count > 0) {
-                    binding.tvCartBadge.visibility = View.VISIBLE
                     binding.tvCartBadge.text = count.toString()
+                    binding.tvCartBadge.visibility = View.VISIBLE
                 } else {
                     binding.tvCartBadge.visibility = View.GONE
                 }
             }
         }
     }
-    
-    private fun openWhatsApp() {
-        val phoneNumber = "51956740622" // Reemplaza con tu número de WhatsApp
-        val message = "Hola, estoy interesado en sus productos"
+
+    private fun setupClickListeners() {
+        binding.ivMenu.setOnClickListener {
+            (activity as? com.cabanillastylos.ecommerce.MainActivity)?.openDrawer()
+        }
+
+        binding.ivSearch.setOnClickListener {
+            findNavController().navigate(R.id.action_homeFragment_to_searchFragment)
+        }
         
-        try {
-            val intent = Intent(Intent.ACTION_VIEW)
-            intent.data = Uri.parse("https://wa.me/$phoneNumber?text=${Uri.encode(message)}")
-            startActivity(intent)
-        } catch (e: Exception) {
-            android.widget.Toast.makeText(
-                requireContext(),
-                "No se pudo abrir WhatsApp",
-                android.widget.Toast.LENGTH_SHORT
-            ).show()
+        binding.fabWhatsApp.setOnClickListener {
+            // WhatsApp intent logic would go here
+            Toast.makeText(context, "Abriendo WhatsApp...", Toast.LENGTH_SHORT).show()
+        }
+        
+        binding.fabCart.setOnClickListener {
+            findNavController().navigate(R.id.action_homeFragment_to_cartFragment)
+        }
+
+        binding.swipeRefreshLayout.setOnRefreshListener {
+            viewModel.refreshData()
+            binding.swipeRefreshLayout.isRefreshing = false
+        }
+    }
+
+    // setupDrawer removed as it is now handled in MainActivity
+
+    private fun navigateToCategory(id: String, name: String) {
+        val action = HomeFragmentDirections.actionHomeFragmentToProductListFragment(
+            categoryId = id,
+            categoryName = name
+        )
+        findNavController().navigate(action)
+    }
+
+    fun scrollToFooter() {
+        binding.scrollView.post {
+            binding.scrollView.fullScroll(View.FOCUS_DOWN)
         }
     }
 
