@@ -1,14 +1,22 @@
 package com.cabanillastylos.ecommerce.presentation.ui.products.list
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.GridLayoutManager
 import com.cabanillastylos.ecommerce.databinding.FragmentProductListBinding
+import com.cabanillastylos.ecommerce.utils.CartManager
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class ProductListFragment : Fragment() {
@@ -18,14 +26,11 @@ class ProductListFragment : Fragment() {
 
     private val viewModel: ProductListViewModel by viewModels()
     private lateinit var productAdapter: ProductListAdapter
-
-    // Por ahora, recibir categoryId como argumento simple
-    private var categoryId: String? = null
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        categoryId = arguments?.getString("categoryId")
-    }
+    
+    @Inject
+    lateinit var cartManager: CartManager
+    
+    private val args: ProductListFragmentArgs by navArgs()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -41,19 +46,27 @@ class ProductListFragment : Fragment() {
         setupRecyclerView()
         setupClickListeners()
         observeViewModel()
+        observeCart()
 
-        // Load products
-        categoryId?.let {
-            viewModel.loadProductsByCategory(it)
-        } ?: run {
-            viewModel.loadAllProducts()
-        }
+        // Load products using Safe Args
+        viewModel.loadProductsByCategory(args.categoryId)
     }
 
     private fun setupRecyclerView() {
-        productAdapter = ProductListAdapter { product ->
-            // TODO: Navigate to product detail
-        }
+        productAdapter = ProductListAdapter(
+            onProductClick = { product ->
+                val action = ProductListFragmentDirections.actionProductListFragmentToProductDetailFragment(product.id)
+                findNavController().navigate(action)
+            },
+            onAddToCartClick = { product ->
+                cartManager.addToCart(product)
+                android.widget.Toast.makeText(
+                    requireContext(),
+                    "Producto agregado al carrito",
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+            }
+        )
 
         binding.rvProducts.apply {
             layoutManager = GridLayoutManager(context, 2)
@@ -65,9 +78,27 @@ class ProductListFragment : Fragment() {
         binding.ivBack.setOnClickListener {
             requireActivity().onBackPressed()
         }
+        
+        // WhatsApp button
+        binding.fabWhatsApp.setOnClickListener {
+            openWhatsApp()
+        }
+        
+        // Cart button
+        binding.fabCart.setOnClickListener {
+            // TODO: Navigate to cart screen
+            android.widget.Toast.makeText(
+                requireContext(),
+                "Carrito: ${cartManager.cartCount.value} productos",
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+        }
     }
 
     private fun observeViewModel() {
+        // Set category name from args
+        binding.tvCategoryTitle.text = args.categoryName
+        
         viewModel.products.observe(viewLifecycleOwner) { products ->
             productAdapter.submitList(products)
             binding.layoutEmptyState.visibility =
@@ -77,24 +108,40 @@ class ProductListFragment : Fragment() {
         viewModel.isLoading.observe(viewLifecycleOwner) { isLoading ->
             binding.progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
         }
-
-        viewModel.categoryName.observe(viewLifecycleOwner) { name ->
-            binding.tvCategoryTitle.text = name
+    }
+    
+    private fun observeCart() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            cartManager.cartCount.collect { count ->
+                if (count > 0) {
+                    binding.tvCartBadge.visibility = View.VISIBLE
+                    binding.tvCartBadge.text = count.toString()
+                } else {
+                    binding.tvCartBadge.visibility = View.GONE
+                }
+            }
+        }
+    }
+    
+    private fun openWhatsApp() {
+        val phoneNumber = "51956740622" // Reemplaza con tu número de WhatsApp
+        val message = "Hola, estoy interesado en sus productos"
+        
+        try {
+            val intent = Intent(Intent.ACTION_VIEW)
+            intent.data = Uri.parse("https://wa.me/$phoneNumber?text=${Uri.encode(message)}")
+            startActivity(intent)
+        } catch (e: Exception) {
+            android.widget.Toast.makeText(
+                requireContext(),
+                "No se pudo abrir WhatsApp",
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
         }
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-    }
-
-    companion object {
-        fun newInstance(categoryId: String?): ProductListFragment {
-            return ProductListFragment().apply {
-                arguments = Bundle().apply {
-                    categoryId?.let { putString("categoryId", it) }
-                }
-            }
-        }
     }
 }

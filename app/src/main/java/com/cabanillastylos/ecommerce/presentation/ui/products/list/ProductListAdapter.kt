@@ -13,7 +13,8 @@ import java.text.NumberFormat
 import java.util.Locale
 
 class ProductListAdapter(
-    private val onProductClick: (Product) -> Unit
+    private val onProductClick: (Product) -> Unit,
+    private val onAddToCartClick: (Product) -> Unit
 ) : ListAdapter<Product, ProductListAdapter.ProductViewHolder>(ProductDiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProductViewHolder {
@@ -22,7 +23,7 @@ class ProductListAdapter(
             parent,
             false
         )
-        return ProductViewHolder(binding, onProductClick)
+        return ProductViewHolder(binding, onProductClick, onAddToCartClick)
     }
 
     override fun onBindViewHolder(holder: ProductViewHolder, position: Int) {
@@ -31,7 +32,8 @@ class ProductListAdapter(
 
     class ProductViewHolder(
         private val binding: ItemProductBinding,
-        private val onProductClick: (Product) -> Unit
+        private val onProductClick: (Product) -> Unit,
+        private val onAddToCartClick: (Product) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(product: Product) {
@@ -53,6 +55,10 @@ class ProductListAdapter(
 
                 root.setOnClickListener {
                     onProductClick(product)
+                }
+                
+                btnAddToCart.setOnClickListener {
+                    onAddToCartClick(product)
                 }
             }
         }

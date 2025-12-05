@@ -7,22 +7,23 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
-import com.cabanillastylos.ecommerce.databinding.ItemFeaturedProductBinding
+import com.cabanillastylos.ecommerce.databinding.ItemProductBinding
 import com.cabanillastylos.ecommerce.domain.model.Product
 import java.text.NumberFormat
 import java.util.Locale
 
 class FeaturedProductsAdapter(
-    private val onProductClick: (Product) -> Unit
+    private val onProductClick: (Product) -> Unit,
+    private val onAddToCartClick: (Product) -> Unit
 ) : ListAdapter<Product, FeaturedProductsAdapter.ProductViewHolder>(ProductDiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProductViewHolder {
-        val binding = ItemFeaturedProductBinding.inflate(
+        val binding = ItemProductBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
             false
         )
-        return ProductViewHolder(binding, onProductClick)
+        return ProductViewHolder(binding, onProductClick, onAddToCartClick)
     }
 
     override fun onBindViewHolder(holder: ProductViewHolder, position: Int) {
@@ -30,14 +31,14 @@ class FeaturedProductsAdapter(
     }
 
     class ProductViewHolder(
-        private val binding: ItemFeaturedProductBinding,
-        private val onProductClick: (Product) -> Unit
+        private val binding: ItemProductBinding,
+        private val onProductClick: (Product) -> Unit,
+        private val onAddToCartClick: (Product) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(product: Product) {
             binding.apply {
                 tvProductName.text = product.name
-                tvProductDescription.text = product.description
 
                 val formatter = NumberFormat.getCurrencyInstance(Locale("es", "PE"))
                 tvProductPrice.text = formatter.format(product.basePrice)
@@ -54,6 +55,10 @@ class FeaturedProductsAdapter(
 
                 root.setOnClickListener {
                     onProductClick(product)
+                }
+                
+                btnAddToCart.setOnClickListener {
+                    onAddToCartClick(product)
                 }
             }
         }

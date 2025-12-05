@@ -38,9 +38,21 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             _isLoading.value = true
             try {
-                _categories.value = getCategoriesUseCase()
-                _featuredProducts.value = getFeaturedProductsUseCase()
+                android.util.Log.d("HomeViewModel", "Starting to load categories...")
+                val categories = getCategoriesUseCase()
+                android.util.Log.d("HomeViewModel", "Categories loaded: ${categories.size} items")
+                
+                categories.forEach { 
+                    android.util.Log.d("HomeViewModel", "Category: ${it.name} (ID: ${it.id})")
+                }
+                _categories.value = categories
+                
+                android.util.Log.d("HomeViewModel", "Starting to load featured products...")
+                val products = getFeaturedProductsUseCase()
+                android.util.Log.d("HomeViewModel", "Featured products loaded: ${products.size} items")
+                _featuredProducts.value = products
             } catch (e: Exception) {
+                android.util.Log.e("HomeViewModel", "Error loading data", e)
                 _error.value = "Error al cargar datos: ${e.message}"
             } finally {
                 _isLoading.value = false

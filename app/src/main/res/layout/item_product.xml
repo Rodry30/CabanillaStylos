@@ -4,9 +4,9 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="4dp"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="4dp"
+    android:layout_margin="8dp"
+    app:cardCornerRadius="8dp"
+    app:cardElevation="2dp"
     android:foreground="?attr/selectableItemBackground">
 
     <LinearLayout
@@ -18,7 +18,7 @@
         <ImageView
             android:id="@+id/ivProductImage"
             android:layout_width="match_parent"
-            android:layout_height="120dp"
+            android:layout_height="160dp"
             android:background="@color/gray_light"
             android:scaleType="centerCrop" />
 
@@ -38,7 +38,8 @@
                 android:textStyle="bold"
                 android:maxLines="2"
                 android:ellipsize="end"
-                tools:text="Sofá Clásico 3 Asientos" />
+                android:minHeight="40dp"
+                tools:text="SOFÁ SF-020" />
 
             <!-- Rating -->
             <LinearLayout
@@ -73,11 +74,25 @@
                 android:id="@+id/tvProductPrice"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="8dp"
                 android:textColor="@color/primary_green"
-                android:textSize="14sp"
+                android:textSize="16sp"
                 android:textStyle="bold"
                 tools:text="S/ 1,299.99" />
+
+            <!-- Add to Cart Button -->
+            <Button
+                android:id="@+id/btnAddToCart"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Añadir al carrito"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:background="@color/black"
+                android:paddingVertical="10dp"
+                android:textAllCaps="false" />
 
         </LinearLayout>
 
